@@ -1,0 +1,33 @@
+{
+  "name": "dsh-todo-board",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "待办：持久化、跨会话的全局待办池。官方左侧栏入口 + 中间全局面板 + Edge 独立小窗；人和智能体共用同一份数据。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "slots",
+        "locale"
+      ]
+    }
+  },
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "window.html",
+    "README.md",
+    "LICENSE"
+  ]
+}

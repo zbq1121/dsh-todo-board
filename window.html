@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>待办小窗 · DSH</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #f7f2e8;
+  --card: #fffdf8;
+  --card-2: #fbf6ec;
+  --ink: #302a21;
+  --muted: #8a7e6c;
+  --line: rgba(73, 55, 34, .14);
+  --line-strong: rgba(73, 55, 34, .26);
+  --accent: #d96d38;
+  --accent-deep: #c45b28;
+  --accent-soft: rgba(217, 109, 56, .12);
+  --amber: #c38625;
+  --amber-soft: rgba(195, 134, 37, .13);
+  --blue: #4b84c9;
+  --blue-soft: rgba(75, 132, 201, .12);
+  --red: #cf5353;
+  --red-soft: rgba(207, 83, 83, .11);
+  --green: #5f9272;
+  --green-soft: rgba(95, 146, 114, .13);
+  --shadow: 0 8px 26px rgba(82, 55, 22, .07);
+  --ring: rgba(217, 109, 56, .32);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1916;
+    --card: #26221d;
+    --card-2: #211e1a;
+    --ink: #f1e9db;
+    --muted: #a79a88;
+    --line: rgba(255, 238, 212, .11);
+    --line-strong: rgba(255, 238, 212, .23);
+    --accent: #ef915d;
+    --accent-deep: #f3a273;
+    --accent-soft: rgba(239, 145, 93, .14);
+    --amber: #e0a64d;
+    --amber-soft: rgba(224, 166, 77, .13);
+    --blue: #7eabeb;
+    --blue-soft: rgba(126, 171, 235, .13);
+    --red: #ef8585;
+    --red-soft: rgba(239, 133, 133, .13);
+    --green: #8ebea0;
+    --green-soft: rgba(142, 190, 160, .13);
+    --shadow: 0 10px 28px rgba(0, 0, 0, .25);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(360px 260px at 105% -5%, rgba(236, 139, 83, .19), transparent 70%),
+    radial-gradient(300px 240px at -15% 20%, rgba(113, 158, 215, .09), transparent 72%),
+    var(--paper);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(95, 72, 40, .085) .65px, transparent .65px);
+  background-size: 15px 15px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.65), transparent 62%);
+}
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+.app { position: relative; max-width: 540px; margin: 0 auto; padding: 22px 20px 34px; min-height: 100%; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 750; letter-spacing: .15em; color: var(--accent); text-transform: uppercase; }
+.brand-mark { width: 26px; height: 26px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 12px var(--ring); }
+.dot-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); }
+.dot-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.hero { margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.hero h1 { margin: 0; font-size: 25px; line-height: 1.24; font-weight: 780; letter-spacing: -.035em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { margin: 7px 0 0; font-size: 12px; line-height: 1.65; color: var(--muted); }
+.hero-num { flex: none; text-align: right; padding-bottom: 2px; }
+.hero-num strong { display: block; font-size: 38px; line-height: .95; font-weight: 780; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: var(--accent); }
+.hero-num span { display: block; margin-top: 5px; font-size: 10.5px; color: var(--muted); }
+.banner { margin-top: 12px; padding: 9px 11px; border-radius: 11px; display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--red); background: var(--red-soft); border: 1px solid color-mix(in srgb, var(--red) 24%, transparent); }
+.banner button { margin-left: auto; }
+.stats { margin-top: 16px; display: flex; gap: 6px; padding: 5px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent); }
+.stat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; border-radius: 10px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.stat b { font-size: 14px; color: var(--ink); font-weight: 720; font-variant-numeric: tabular-nums; }
+.stat i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
+.stat.doing i { --c: var(--accent); } .stat.todo i { --c: var(--blue); } .stat.blocked i { --c: var(--amber); } .stat.done i { --c: var(--green); }
+.composer { margin-top: 13px; padding: 9px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); transition: border-color .16s, box-shadow .16s; }
+.composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 8px 26px var(--accent-soft); }
+.add-row { display: flex; align-items: center; gap: 6px; }
+.add-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); padding: 8px 8px; font-size: 14px; font-weight: 520; }
+.add-input::placeholder, textarea::placeholder, .modal input::placeholder { color: var(--muted); opacity: .82; }
+.btn { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 10px; padding: 7px 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 600; cursor: pointer; transition: transform .1s, background .14s, border-color .14s, opacity .14s; white-space: nowrap; }
+.btn:hover { background: var(--card-2); border-color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--ring); }
+.btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn.icon { width: 32px; height: 32px; padding: 0; border-radius: 9px; flex: none; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.danger:hover { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); background: var(--red-soft); }
+.add-opts { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 4px 0; margin-top: 5px; border-top: 1px dashed var(--line); }
+.prio-pick { display: inline-flex; align-items: center; gap: 3px; }
+.label-tiny { font-size: 10.5px; color: var(--muted); margin-right: 3px; }
+.chip { border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); padding: 3px 8px; font-size: 10.5px; font-weight: 650; cursor: pointer; }
+.chip:hover { background: color-mix(in srgb, var(--muted) 11%, transparent); }
+.chip.high.on { color: var(--red); background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 26%, transparent); }
+.chip.medium.on { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 28%, transparent); }
+.chip.low.on { color: var(--blue); background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 26%, transparent); }
+.linkbtn { border: 0; background: transparent; color: var(--muted); font-size: 11px; padding: 4px 5px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.linkbtn:hover { color: var(--ink); background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.add-note { width: 100%; margin-top: 5px; min-height: 56px; resize: vertical; border: 1px dashed var(--line-strong); border-radius: 9px; background: transparent; color: var(--ink); padding: 8px 9px; outline: 0; font-size: 12px; line-height: 1.55; }
+.groups { margin-top: 20px; display: flex; flex-direction: column; gap: 17px; }
+.group { --tone: var(--accent); --soft: var(--accent-soft); border-radius: 14px; border: 1px solid transparent; transition: background .15s, border-color .15s; }
+.group.doing { --tone: var(--accent); --soft: var(--accent-soft); }
+.group.todo { --tone: var(--blue); --soft: var(--blue-soft); }
+.group.blocked { --tone: var(--amber); --soft: var(--amber-soft); }
+.group.done { --tone: var(--green); --soft: var(--green-soft); }
+.group.can-drop { background: color-mix(in srgb, var(--tone) 4%, transparent); border-color: color-mix(in srgb, var(--tone) 30%, transparent); border-style: dashed; padding-bottom: 8px; }
+.group-head { display: flex; align-items: center; gap: 7px; padding: 1px 3px 8px; width: 100%; background: transparent; border: 0; text-align: left; font-size: 12.5px; font-weight: 720; }
+button.group-head { cursor: pointer; border-radius: 8px; }
+button.group-head:hover { background: color-mix(in srgb, var(--muted) 7%, transparent); }
+.gdot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 3px var(--soft); margin-left: 2px; flex: none; }
+.gcount { font-size: 10.5px; font-weight: 680; color: var(--tone); background: var(--soft); padding: 0 7px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.ghint { font-size: 10.5px; color: var(--muted); font-weight: 400; margin-left: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gchev { margin-left: auto; color: var(--muted); display: inline-flex; transition: transform .18s; flex: none; }
+.gchev.open { transform: rotate(180deg); }
+.list { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; }
+.task { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 10px 8px 10px 5px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 1px rgba(0,0,0,.02); transition: border-color .14s, box-shadow .14s, opacity .14s, transform .14s; }
+.task:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.task.dragging { opacity: .38; transform: scale(.992); }
+.task.drop-before { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 -3px 0 -1px var(--accent), var(--shadow); }
+.task.done { background: color-mix(in srgb, var(--card) 62%, transparent); }
+.task.done .task-title { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); color: var(--muted); }
+.grip { flex: none; align-self: stretch; width: 15px; display: flex; align-items: center; justify-content: center; color: var(--muted); opacity: .42; cursor: grab; border-radius: 5px; }
+.grip:hover { opacity: .95; background: color-mix(in srgb, var(--muted) 11%, transparent); }
+.check { flex: none; margin-top: 1px; width: 19px; height: 19px; padding: 0; border-radius: 50%; border: 1.7px solid color-mix(in srgb, var(--muted) 58%, transparent); background: transparent; color: transparent; display: grid; place-items: center; cursor: pointer; transition: all .14s; }
+.check:hover { border-color: var(--accent); color: color-mix(in srgb, var(--accent) 60%, transparent); transform: scale(1.07); }
+.check.on { background: var(--green); border-color: var(--green); color: #fff; }
+.task-main { flex: 1; min-width: 0; padding-top: 1px; }
+.task-title { font-size: 13.5px; font-weight: 590; line-height: 1.5; word-break: break-word; white-space: pre-wrap; }
+.task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.prio { border: 1px solid transparent; border-radius: 6px; padding: 1px 7px; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; line-height: 1.45; font-weight: 700; cursor: pointer; }
+.prio.high { color: var(--red); background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 19%, transparent); }
+.prio.medium { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 22%, transparent); }
+.prio.low { color: var(--blue); background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 19%, transparent); }
+.prio i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.has-note { font-size: 10.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 3px; }
+.task-note { margin-top: 5px; font-size: 11.5px; line-height: 1.6; color: var(--muted); white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.task-actions { flex: none; display: flex; align-items: center; gap: 1px; align-self: center; }
+.act { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; transition: all .12s; }
+.act:hover { color: var(--ink); background: color-mix(in srgb, var(--muted) 12%, transparent); }
+.act.go { width: auto; padding: 0 8px; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 680; color: var(--accent); background: var(--accent-soft); }
+.act.go:hover { color: #fff; background: var(--accent); }
+.act.danger:hover { color: var(--red); background: var(--red-soft); }
+.empty { padding: 13px 13px; border-radius: 11px; border: 1px dashed color-mix(in srgb, var(--muted) 35%, transparent); color: var(--muted); font-size: 11.5px; }
+.drop-tail { display: none; margin: 0 3px; padding: 8px; text-align: center; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--tone) 48%, transparent); color: var(--tone); font-size: 11px; background: var(--soft); }
+.group.can-drop .drop-tail { display: block; }
+.foot { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); text-align: center; padding-top: 15px; border-top: 1px dashed var(--line); }
+.foot b { font-weight: 550; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.loading { padding: 70px 0; text-align: center; color: var(--muted); }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); margin: 0 auto 10px; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 11px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 550; box-shadow: 0 10px 28px rgba(0,0,0,.22); transition: opacity .2s, transform .2s; z-index: 30; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.err { background: var(--red); color: #fff; }
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(26, 21, 15, .42); backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center; padding: 14px; }
+.overlay.open { display: flex; }
+.modal { width: 100%; max-width: 500px; max-height: 92vh; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 17px; box-shadow: 0 20px 55px rgba(0,0,0,.3); animation: rise .18s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.modal-title { font-size: 15px; font-weight: 720; letter-spacing: -.01em; }
+.field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.field > span { font-size: 11px; color: var(--muted); font-weight: 550; }
+.field input, .field textarea, .field select { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink); padding: 9px 10px; outline: 0; font-size: 13px; }
+.field textarea { resize: vertical; min-height: 92px; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field-row { display: flex; gap: 9px; }
+.field-row .field { flex: 1; min-width: 0; }
+.modal-btns { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin-top: 16px; }
+.modal-btns .btn { padding: 8px 15px; }
+@media (max-width: 400px) {
+  .app { padding: 18px 14px 30px; }
+  .hero h1 { font-size: 22px; }
+  .ghint { display: none; }
+  .task-actions { align-self: flex-start; flex-wrap: wrap; justify-content: flex-end; max-width: 92px; }
+  .act.go { width: 100%; justify-content: center; order: -1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <div class="brand"><span class="brand-mark" id="brandMark"></span><span>TO-DO · 待办小窗</span></div>
+    <div class="dot-live" id="syncInfo">与 DSH 同步中</div>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>先做<em>眼前这一件</em>。</h1>
+      <p>放在桌边，不用切回主界面。<br>这里和 DSH 的待办面板是同一份。</p>
+    </div>
+    <div class="hero-num" aria-live="polite"><strong id="unfinishedNum">–</strong><span>件还没做完</span></div>
+  </div>
+  <div id="bannerWrap"></div>
+  <div class="stats" id="stats"></div>
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="add-row">
+      <input class="add-input" id="newTitle" maxlength="300" placeholder="接下来要做什么？先记下来" aria-label="新待办标题">
+      <button class="btn primary" type="submit" id="addBtn"></button>
+    </div>
+    <textarea class="add-note" id="newNote" maxlength="4000" placeholder="备注 / 上下文（可选）：做到哪了、卡在哪、下一步是什么…" aria-label="新待办备注" hidden></textarea>
+    <div class="add-opts">
+      <div class="prio-pick" id="prioPick"><span class="label-tiny">优先级</span></div>
+      <div style="display:inline-flex;align-items:center;gap:6px">
+        <button type="button" class="linkbtn" id="noteToggle"></button>
+        <button type="button" class="btn icon ghost" id="refreshBtn" title="立即刷新" aria-label="刷新"></button>
+      </div>
+    </div>
+  </form>
+  <div class="groups" id="groups"><div class="loading"><div class="spinner"></div>正在取待办…</div></div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">编辑待办</div>
+      <button type="button" class="btn icon ghost" id="modalClose" aria-label="关闭"></button>
+    </div>
+    <form id="editForm" autocomplete="off">
+      <label class="field"><span>要做什么</span><input id="editTitle" maxlength="300" required></label>
+      <label class="field"><span>备注 / 上下文（做到哪了、卡在哪、下一步）</span><textarea id="editNote" maxlength="4000" rows="4"></textarea></label>
+      <div class="field-row">
+        <label class="field"><span>状态</span><select id="editStatus"><option value="doing">进行中</option><option value="todo">待办</option><option value="blocked">已阻塞 / 搁置</option><option value="done">已完成</option></select></label>
+        <label class="field"><span>优先级</span><select id="editPriority"><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></label>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn danger" id="editDelete"></button>
+        <button type="button" class="btn" id="editCancel">取消</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict'
+  var TOKEN = '__TODO_WINDOW_TOKEN__'
+  var API = '/todo-board/window-api'
+  var STATUSES = ['doing', 'todo', 'blocked', 'done']
+  var STATUS_LABEL = { doing: '进行中', todo: '待办', blocked: '已阻塞 / 搁置', done: '已完成' }
+  var STATUS_HINT = { doing: '手上正在推进的', todo: '记下来、还没开始的', blocked: '等别人 / 等条件，先放一放', done: '做完了，收进来' }
+  var PRIORITY_LABEL = { high: '高', medium: '中', low: '低' }
+  var PRIORITY_NEXT = { high: 'medium', medium: 'low', low: 'high' }
+  var STAT_META = { doing: ['doing', '进行中'], todo: ['todo', '待办'], blocked: ['blocked', '阻塞 / 搁置'], done: ['done', '已完成'] }
+  var ICONS = {
+    clip: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 4.5H6.5A2 2 0 0 0 4.5 6.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2H15"/><path d="m8.5 12.5 2.2 2.2 4.5-4.7M8.5 17.5h7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.35 5.7M20 4v7h-7"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+    play: '<path d="M7 5l12 7-12 7Z"/>',
+    check: '<path d="M5 12.5l4.2 4.2L19 6.8"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
+    grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
+    note: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9.5h8M8 13.5h5"/>',
+    alert: '<path d="M12 8v5M12 16.5h.01M10.3 3.8 2.6 17.1A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.9L13.7 3.8a2 2 0 0 0-3.4 0Z"/>'
+  }
+  function icon(name, size) {
+    var s = size || 15
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (name === 'play' ? '1.6' : '1.8') + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'
+  }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] })
+  }
+  function $(id) { return document.getElementById(id) }
+  var q = {
+    app: $('app'), brandMark: $('brandMark'), syncInfo: $('syncInfo'), unfinishedNum: $('unfinishedNum'), bannerWrap: $('bannerWrap'), stats: $('stats'),
+    composer: $('composer'), newTitle: $('newTitle'), newNote: $('newNote'), addBtn: $('addBtn'), prioPick: $('prioPick'), noteToggle: $('noteToggle'), refreshBtn: $('refreshBtn'),
+    groups: $('groups'), foot: $('foot'), overlay: $('overlay'), modalClose: $('modalClose'), editForm: $('editForm'), editTitle: $('editTitle'), editNote: $('editNote'), editStatus: $('editStatus'), editPriority: $('editPriority'), editDelete: $('editDelete'), editCancel: $('editCancel'), toast: $('toast'),
+  }
+  var model = { items: [], summary: null, updatedAt: '', sig: '', loading: true, error: '', busy: false, newPriority: 'medium', noteOpen: false, doneOpen: false, editingId: null, dragId: null, overId: null, overGroup: null }
+  var toastTimer = null
+
+  function toast(message, kind) {
+    q.toast.textContent = message
+    q.toast.className = 'toast show' + (kind === 'err' ? ' err' : '')
+    if (toastTimer) clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { q.toast.className = 'toast' + (kind === 'err' ? ' err' : '') }, 3200)
+  }
+  async function call(method, path, body) {
+    var response
+    try {
+      response = await fetch(API + path, {
+        method: method, cache: 'no-store', credentials: 'omit',
+        headers: Object.assign({ 'x-todo-window-token': TOKEN }, body === undefined ? {} : { 'content-type': 'application/json' }),
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    } catch (error) { throw new Error('连不上 DSH，确认主程序还开着') }
+    var payload = await response.json().catch(function () { return {} })
+    if (!response.ok || payload.ok === false) throw new Error(payload.error || ('请求失败（HTTP ' + response.status + '）'))
+    return payload
+  }
+  function applyState(payload) {
+    if (Array.isArray(payload.items)) {
+      model.items = payload.items
+      model.summary = payload.summary || null
+      model.updatedAt = payload.updatedAt || ''
+    }
+    model.error = ''
+    model.loading = false
+  }
+  function setSig() { model.sig = JSON.stringify(model.items) }
+  async function refresh(silent) {
+    try {
+      var payload = await call('GET', '/state')
+      var previous = model.sig
+      applyState(payload)
+      var next = JSON.stringify(model.items)
+      if (!silent || previous !== next || !q.groups.querySelector('.task, .empty')) {
+        model.sig = next
+        render()
+      } else {
+        renderBanner()
+        renderHead()
+        renderComposerChrome()
+      }
+      q.syncInfo.textContent = '刚刚同步'
+    } catch (error) {
+      if (!silent) { model.loading = false; model.error = String(error.message || error); render() }
+      q.syncInfo.textContent = '连接中断，重试中'
+    }
+  }
+  function mutate(method, path, body, okMessage) {
+    if (model.busy) return Promise.resolve(null)
+    model.busy = true
+    renderComposerChrome()
+    return call(method, path, body).then(function (payload) {
+      applyState(payload)
+      model.sig = JSON.stringify(model.items)
+      if (okMessage) toast(okMessage)
+      render()
+      return payload
+    }).catch(function (error) { toast(String(error.message || error), 'err'); return null }).finally(function () { model.busy = false; renderComposerChrome() })
+  }
+
+  function counts() {
+    var c = { doing: 0, todo: 0, blocked: 0, done: 0 }
+    model.items.forEach(function (item) { if (c[item.status] != null) c[item.status]++ })
+    return c
+  }
+  function renderComposerChrome() {
+    q.addBtn.innerHTML = icon('plus', 14) + '<span>记下来</span>'
+    q.addBtn.disabled = model.busy
+    q.refreshBtn.innerHTML = icon('refresh', 14)
+    q.noteToggle.innerHTML = icon('note', 13) + '<span>' + (model.noteOpen ? '收起备注' : '加备注') + '</span>'
+    q.noteToggle.setAttribute('aria-expanded', String(model.noteOpen))
+    q.newNote.hidden = !model.noteOpen
+    var pick = '<span class="label-tiny">优先级</span>'
+    ;['high', 'medium', 'low'].forEach(function (p) {
+      pick += '<button type="button" class="chip ' + p + (model.newPriority === p ? ' on' : '') + '" data-newprio="' + p + '" aria-pressed="' + (model.newPriority === p) + '" title="优先级：' + PRIORITY_LABEL[p] + '">' + PRIORITY_LABEL[p] + '</button>'
+    })
+    q.prioPick.innerHTML = pick
+  }
+  function renderBanner() {
+    q.bannerWrap.innerHTML = model.error ? '<div class="banner">' + icon('alert', 14) + '<span>' + esc(model.error) + '</span><button type="button" class="linkbtn" data-act="retry">重试</button></div>' : ''
+  }
+  function renderHead() {
+    var c = counts()
+    var total = model.items.length
+    var unfinished = c.doing + c.todo + c.blocked
+    q.unfinishedNum.textContent = model.loading ? '–' : String(unfinished)
+    q.stats.innerHTML = ['doing', 'todo', 'blocked', 'done'].map(function (status) {
+      return '<div class="stat ' + status + '"><i></i><b>' + c[status] + '</b><span>' + STAT_META[status][1] + '</span></div>'
+    }).join('')
+    q.foot.innerHTML = '<span>' + icon('clip', 11) + '</span><span>和 DSH 的待办面板是同一份 · 自动保存' + (total ? ' · 已完成 ' + c.done + ' / ' + total : '') + '</span>'
+  }
+  function render() {
+    if (model.loading) return
+    renderBanner()
+    renderHead()
+    renderComposerChrome()
+    var html = ''
+    ;['doing', 'todo', 'blocked'].forEach(function (status) {
+      var rows = model.items.filter(function (item) { return item.status === status })
+      html += '<section class="group ' + status + (model.dragId ? ' can-drop' : '') + '" data-group="' + status + '" aria-label="' + STATUS_LABEL[status] + '，' + rows.length + ' 条">'
+      html += '<div class="group-head"><span class="gdot"></span><span>' + STATUS_LABEL[status] + '</span><span class="gcount">' + rows.length + '</span><span class="ghint">' + STATUS_HINT[status] + '</span></div>'
+      html += '<div class="list">' + (rows.length ? rows.map(taskHtml).join('') : '<div class="empty">这里还没有待办</div>') + '</div>'
+      html += '<div class="drop-tail">松手 → 放到「' + STATUS_LABEL[status] + '」末尾</div></section>'
+    })
+    var doneRows = model.items.filter(function (item) { return item.status === 'done' })
+    html += '<section class="group done' + (model.dragId ? ' can-drop' : '') + '" data-group="done" aria-label="已完成，' + doneRows.length + ' 条">'
+    html += '<button type="button" class="group-head" data-act="toggle-done" aria-expanded="' + model.doneOpen + '" title="' + (model.doneOpen ? '收起已完成' : '展开已完成') + '"><span class="gdot"></span><span>已完成</span><span class="gcount">' + doneRows.length + '</span><span class="ghint">' + STATUS_HINT.done + '</span><span class="gchev' + (model.doneOpen ? ' open' : '') + '">' + icon('chev', 14) + '</span></button>'
+    html += '<div class="drop-tail">松手 → 放进「已完成」</div>'
+    if (model.doneOpen) html += '<div class="list" style="margin-top:4px">' + (doneRows.length ? doneRows.map(taskHtml).join('') : '<div class="empty">还没有做完的待办。完成一条，它会收到这里。</div>') + '</div>'
+    html += '</section>'
+    q.groups.innerHTML = html
+  }
+  function taskHtml(item) {
+    var done = item.status === 'done'
+    var cls = 'task' + (done ? ' done' : '') + (model.dragId === item.id ? ' dragging' : '') + (model.overId === item.id && model.dragId && model.dragId !== item.id ? ' drop-before' : '')
+    var html = '<div class="' + cls + '" data-id="' + esc(item.id) + '" draggable="true">'
+    html += '<span class="grip" title="拖动调整顺序，或拖到别的分组" aria-hidden="true">' + icon('grip', 14) + '</span>'
+    html += '<button type="button" class="check' + (done ? ' on' : '') + '" role="checkbox" aria-checked="' + done + '" aria-label="' + (done ? '重新打开这条待办' : '把这条标为完成') + '" title="' + (done ? '重新打开' : '标为完成') + '" data-act="toggle" data-id="' + esc(item.id) + '">' + icon('check', 12) + '</button>'
+    html += '<div class="task-main"><div class="task-title">' + esc(item.title) + '</div><div class="task-meta">'
+    html += '<button type="button" class="prio ' + esc(item.priority) + '" data-act="prio" data-id="' + esc(item.id) + '" title="优先级：' + PRIORITY_LABEL[item.priority] + '（点击切换）" aria-label="优先级' + PRIORITY_LABEL[item.priority] + '，点击切换"><i></i>' + PRIORITY_LABEL[item.priority] + '优先</button>'
+    if (item.note) html += '<span class="has-note">' + icon('note', 11) + '有备注</span>'
+    html += '</div>'
+    if (item.note) html += '<div class="task-note" title="' + esc(item.note) + '">' + esc(item.note) + '</div>'
+    html += '</div><div class="task-actions">'
+    if (!done) html += '<button type="button" class="act go" data-act="continue" data-id="' + esc(item.id) + '" title="发到 DSH 的当前会话输入框（不会自动发送）">' + icon('play', 11) + '<span>继续</span></button>'
+    html += '<button type="button" class="act" data-act="edit" data-id="' + esc(item.id) + '" title="编辑标题、备注、状态" aria-label="编辑 ' + esc(item.title) + '">' + icon('edit', 14) + '</button>'
+    html += '<button type="button" class="act danger" data-act="delete" data-id="' + esc(item.id) + '" title="删除这条待办" aria-label="删除 ' + esc(item.title) + '">' + icon('trash', 14) + '</button>'
+    html += '</div></div>'
+    return html
+  }
+  function findItem(id) { return model.items.find(function (row) { return row.id === id }) }
+  function stopPolling() {}
+  var activeContinueTimers = []
+  function clearContinueTimers() { activeContinueTimers.forEach(clearInterval); activeContinueTimers = [] }
+  function pollAction(actionId) {
+    var tries = 0
+    var timer = setInterval(async function () {
+      tries++
+      try {
+        var r = await call('GET', '/actions/' + encodeURIComponent(actionId))
+        if (r.status === 'done') { clearInterval(timer); toast('已写进 DSH 的输入框，切过去看看'); refresh(true) }
+        else if (r.status === 'failed') { clearInterval(timer); toast('继续失败：' + (r.error || '请重试'), 'err') }
+        else if (tries > 35) { clearInterval(timer); toast('DSH 还没接收，确认主界面开着并回到会话页', 'err') }
+      } catch (error) {
+        if (tries > 35) { clearInterval(timer); toast(String(error.message || error), 'err') }
+      }
+    }, 700)
+    activeContinueTimers.push(timer)
+  }
+
+  q.brandMark.innerHTML = icon('clip', 15)
+  q.modalClose.innerHTML = icon('x', 15)
+  q.editDelete.innerHTML = icon('trash', 13) + '<span>删除</span>'
+  renderComposerChrome()
+  refresh(false)
+  setInterval(function () { if (!document.hidden) refresh(true) }, 2200)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(true) })
+
+  q.composer.addEventListener('submit', function (event) {
+    event.preventDefault()
+    var title = q.newTitle.value.trim()
+    if (!title) { toast('先写一句要做什么', 'err'); q.newTitle.focus(); return }
+    mutate('POST', '/items', { title: title, note: q.newNote.value, status: 'todo', priority: model.newPriority }, '记下了').then(function (result) {
+      if (result) { q.newTitle.value = ''; q.newNote.value = ''; model.noteOpen = false; model.newPriority = 'medium'; model.doneOpen = false; render() }
+    })
+  })
+  q.newNote.addEventListener('keydown', function (event) { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); q.composer.requestSubmit() } })
+  q.newTitle.addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); q.composer.requestSubmit() } })
+  q.noteToggle.addEventListener('click', function () { model.noteOpen = !model.noteOpen; renderComposerChrome(); if (model.noteOpen) q.newNote.focus() })
+  q.prioPick.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-newprio]')
+    if (!button) return
+    model.newPriority = button.getAttribute('data-newprio'); renderComposerChrome()
+  })
+  q.refreshBtn.addEventListener('click', function () { refresh(false) })
+  q.bannerWrap.addEventListener('click', function (event) { if (event.target.closest('[data-act="retry"]')) refresh(false) })
+
+  function openEdit(item) {
+    model.editingId = item.id
+    q.editTitle.value = item.title
+    q.editNote.value = item.note || ''
+    q.editStatus.value = item.status
+    q.editPriority.value = item.priority
+    q.overlay.classList.add('open')
+    setTimeout(function () { q.editTitle.focus(); q.editTitle.select() }, 30)
+  }
+  function closeEdit() { model.editingId = null; q.overlay.classList.remove('open') }
+  q.modalClose.addEventListener('click', closeEdit)
+  q.editCancel.addEventListener('click', closeEdit)
+  q.overlay.addEventListener('mousedown', function (event) { if (event.target === q.overlay) closeEdit() })
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && q.overlay.classList.contains('open')) closeEdit() })
+  q.editForm.addEventListener('submit', function (event) {
+    event.preventDefault()
+    if (!model.editingId) return
+    var title = q.editTitle.value.trim()
+    if (!title) { toast('标题不能为空', 'err'); return }
+    mutate('PATCH', '/items/' + encodeURIComponent(model.editingId), { title: title, note: q.editNote.value, status: q.editStatus.value, priority: q.editPriority.value }, '改好了').then(function (result) {
+      if (result) closeEdit()
+    })
+  })
+  q.editDelete.addEventListener('click', function () {
+    var item = findItem(model.editingId)
+    if (!item) return
+    if (!window.confirm('删除「' + item.title + '」？\n删除后找不回来。')) return
+    mutate('DELETE', '/items/' + encodeURIComponent(item.id), undefined, '已删除').then(function (result) { if (result) closeEdit() })
+  })
+
+  q.groups.addEventListener('click', function (event) {
+    var target = event.target.closest('[data-act]')
+    if (!target) return
+    var act = target.getAttribute('data-act')
+    if (act === 'toggle-done') { model.doneOpen = !model.doneOpen; render(); return }
+    var item = findItem(target.getAttribute('data-id'))
+    if (!item) return
+    if (act === 'toggle') {
+      var toDone = item.status !== 'done'
+      mutate('PATCH', '/items/' + encodeURIComponent(item.id), { status: toDone ? 'done' : 'todo' }, toDone ? '完成了一条' : '已重新打开')
+    } else if (act === 'prio') {
+      var next = PRIORITY_NEXT[item.priority]
+      mutate('PATCH', '/items/' + encodeURIComponent(item.id), { priority: next }, '优先级：' + PRIORITY_LABEL[next])
+    } else if (act === 'edit') {
+      openEdit(item)
+    } else if (act === 'delete') {
+      if (!window.confirm('删除「' + item.title + '」？\n删除后找不回来。')) return
+      mutate('DELETE', '/items/' + encodeURIComponent(item.id), undefined, '已删除')
+    } else if (act === 'continue') {
+      continueItem(item)
+    }
+  })
+  function continueItem(item) {
+    if (model.busy) return
+    model.busy = true
+    call('POST', '/actions', { itemId: item.id }).then(function (result) {
+      if (result && result.actionId) {
+        toast('已送到 DSH，正在写进当前会话输入框…')
+        activeContinueTimers.forEach(clearInterval); activeContinueTimers = []
+        pollAction(result.actionId)
+      }
+    }).catch(function (error) { toast(String(error.message || error), 'err') }).finally(function () { model.busy = false })
+  }
+
+  // Drag & drop. Desktop Edge supports HTML5 DnD inside the app window.
+  q.groups.addEventListener('dragstart', function (event) {
+    var card = event.target.closest ? event.target.closest('.task') : null
+    if (!card) return
+    model.dragId = card.getAttribute('data-id')
+    try { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', model.dragId); event.dataTransfer.setDragImage(card, 18, 18) } catch (e) {}
+    setTimeout(function () { if (card.isConnected) card.classList.add('dragging'); renderGroupsClass() }, 0)
+  })
+  function renderGroupsClass() {
+    Array.prototype.forEach.call(q.groups.querySelectorAll('.group'), function (g) { g.classList.add('can-drop') })
+  }
+  q.groups.addEventListener('dragover', function (event) {
+    if (!model.dragId) return
+    var group = event.target.closest ? event.target.closest('.group') : null
+    if (!group) return
+    event.preventDefault()
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+    var card = event.target.closest('.task')
+    var overId = card && card.getAttribute('data-id') !== model.dragId ? card.getAttribute('data-id') : null
+    if (overId !== model.overId) {
+      if (model.overId) { var old = q.groups.querySelector('.task[data-id="' + cssEscape(model.overId) + '"]'); if (old) old.classList.remove('drop-before') }
+      model.overId = overId
+      if (card && overId) card.classList.add('drop-before')
+    }
+  })
+  q.groups.addEventListener('drop', function (event) {
+    if (!model.dragId) return
+    var group = event.target.closest ? event.target.closest('.group') : null
+    if (!group) return
+    event.preventDefault()
+    var id = model.dragId
+    var status = group.getAttribute('data-group')
+    var card = event.target.closest('.task')
+    var beforeId = card && card.getAttribute('data-id') !== id ? card.getAttribute('data-id') : null
+    if (beforeId === id) beforeId = null
+    model.dragId = null; model.overId = null
+    var item = findItem(id)
+    if (!item) { render(); return }
+    if (item.status === status && !beforeId) { render(); return }
+    // move to end of status when dropped on the group background; before card when dropped on a card.
+    mutate('POST', '/reorder', { id: id, status: status, beforeId: beforeId }).then(function (result) { if (!result) render() })
+  })
+  q.groups.addEventListener('dragend', function () { if (model.dragId) { model.dragId = null; model.overId = null; render() } })
+  q.groups.addEventListener('dragleave', function (event) {
+    if (!model.dragId) return
+    var group = event.target.closest ? event.target.closest('.group') : null
+    if (group && !group.contains(event.relatedTarget)) {
+      // keep group highlight while the pointer is still inside the list; only clear highlight on card edge
+    }
+  })
+  function cssEscape(value) { return String(value).replace(/["\\]/g, '\\$&') }
+})()
+</script>
+</body>
+</html>

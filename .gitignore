@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# 本地数据 / 备份 / 临时文件 / 日志
+todos.json
+todos.corrupt-*
+window-token
+edge-profile/
+*.bak
+*.bak.*
+*.bak-*
+*.tmp
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
